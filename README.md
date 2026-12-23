@@ -88,9 +88,27 @@ Use **Open Web View** to open the integration-provided URL in a separate embedde
 
 The embedded preview uses pywebview (Edge WebView2 on Windows where available) in a separate process so its native browser event loop does not interfere with the simulator's Tkinter interface. Install it with the other dependencies using `python -m pip install -r requirements.txt`. Windows systems need the Microsoft Edge WebView2 Runtime.
 
-The preview loads the entity URL directly; it does not send commands to the integration driver. It does not yet reproduce the Remote's Web View authentication/cookie injection, physical-button handling, or `window.deviceHost` device-state API. Use a Remote check for final browser compatibility.
+By default the preview emulates the Remote's Web View environment (the **Emulate Remote (proxy + deviceHost)** checkbox on the entity card; untick it to load the URL directly). The preview process starts `webview_shim.py`, a local reverse proxy on `127.0.0.1`, and loads the proxied page. The entity options reach the preview over stdin only. The proxy:
+
+- Adds `options.auth` (basic, bearer or custom header) and `options.cookies` to every upstream request, and applies `options.tls` (`allow_invalid_certificate`, `certificate_sha256`).
+- Sets the User-Agent (`mobile`, a custom string, or the browser's own with ` UCRemote/2.14.0` appended).
+- Streams responses without buffering (MJPEG `multipart/x-mixed-replace` keeps flowing) and aborts the upstream request when the client disconnects. WebSockets are proxied.
+- Injects `webview_shim.js` into HTML pages. It applies `background_color`, `zoom` and `reload_interval`, provides `window.deviceHost` (`screen`, `battery`, and `screenchange`/`suspend`/`resume` events) only when `device_api` is true, and drives `document.hidden`, `visibilitychange`, `freeze`/`resume` and `pagehide`/`pageshow` from the simulated screen state (dim and off hide the page; waking does not reload it).
+
+Limitations: absolute URLs to the upstream origin inside pages bypass the proxy, and the page's Content-Security-Policy headers are removed so the shim can run.
+
+A small **SIM** panel (closed shadow root, bottom right, collapsible) offers screen On / Dim / Off, an auto-dim toggle (dim after 15 s idle, off after 30 s), physical-button presses (D-pad, OK, Play, Prev, Next, Back, Vol+/-) executed from the entity's `buttons` mapping (`key` dispatches keydown/keyup on the focused element, `pass` does nothing, `function: close` shows a toast, unmapped buttons show a toast), and a log of the last 10 lifecycle events. The keyboard shortcuts F2, F3 and F4 set the screen to on, dim and off.
+
+The proxy also runs on its own, which is handy with Playwright or any browser:
+
+```bash
+python webview_shim.py --url http://127.0.0.1:9421/view/x/1 --bearer TOKEN --device-api
+python webview_shim.py --url http://host/page --auth-header X-Api-Key=VALUE --cookie sid=abc --buttons buttons.json --browser
+```
+
+It prints `Proxy ready: http://127.0.0.1:<port>/...`; open that URL in a 480 × 800 viewport. Other options: `--basic USER=PASSWORD`, `--user-agent`, `--zoom`, `--reload-interval`, `--background-color`, `--insecure`, `--port`, and `--options FILE` for a full entity options JSON. The emulation is a development aid; use a Remote check for final compatibility.
 
 The simulator never displays or logs Web View passwords, bearer tokens, header values or cookie values. Supported Web View options are validated before an entity is displayed.
 
-For pages that use the Web View `device_api` option, Unfolded Circle also publishes a separate [Device API simulator](https://github.com/unfoldedcircle/core-api/tree/main/tools/device-api-simulator). It provides the `window.deviceHost`, battery, display and standby APIs in a desktop browser. It requires Node.js 18 or newer and can be run with `npm install` followed by `npm run dev` in that tool's directory. The simulator's browser preview does not currently bundle or launch this separate tool automatically.
+For pages that use the Web View `device_api` option, Unfolded Circle also publishes a separate [Device API simulator](https://github.com/unfoldedcircle/core-api/tree/main/tools/device-api-simulator). It provides the `window.deviceHost`, battery, display and standby APIs in a desktop browser. It requires Node.js 18 or newer and can be run with `npm install` followed by `npm run dev` in that tool's directory. The simulator's `window.deviceHost` emulation covers only screen state, battery and the lifecycle events; it does not launch that tool.
 
