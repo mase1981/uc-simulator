@@ -1,7 +1,9 @@
 """Launch a standalone embedded Web View preview for the UC simulator.
 
 This helper runs in its own process because pywebview owns a native GUI event loop,
-which must not share the simulator's Tkinter event loop.
+which must not share the simulator's Tkinter event loop. When ``emulate`` is set the
+entity options (including secrets) are read from stdin and served through the local
+Remote-emulation proxy from ``webview_shim``.
 """
 
 from __future__ import annotations
@@ -22,6 +24,7 @@ def main() -> int:
         url = config["url"]
         title = config.get("title") or "UC Web View"
         zoom = int(config.get("zoom", 100))
+        options = config.get("options") if config.get("emulate") else None
     except (KeyError, TypeError, ValueError, json.JSONDecodeError) as ex:
         return 2
 
@@ -40,6 +43,17 @@ def main() -> int:
         root.destroy()
         return 1
 
+    shim = None
+    if options:
+        from webview_shim import BackgroundShim
+
+        try:
+            shim = BackgroundShim(options)
+            url = shim.start()
+        except Exception as ex:
+            print(f"Could not start the Remote emulation proxy: {type(ex).__name__}", file=sys.stderr)
+            return 1
+
     window = webview.create_window(
         title,
         url,
@@ -50,10 +64,14 @@ def main() -> int:
     )
 
     def apply_zoom() -> None:
-        if zoom != 100:
+        if shim is None and zoom != 100:
             window.evaluate_js("document.documentElement.style.zoom = " + repr(f"{zoom}%"))
 
-    webview.start(apply_zoom)
+    try:
+        webview.start(apply_zoom)
+    finally:
+        if shim is not None:
+            shim.stop()
     return 0
 
 

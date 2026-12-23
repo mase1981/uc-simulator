@@ -1565,9 +1565,16 @@ class RemoteInterface(tk.Tk):
             details_label = ttk.Label(self._left_frame, text="", justify="left", anchor="w", wraplength=320)
             details_label.grid(row=self._row, column=0, columnspan=3, sticky="we")
             self._row += 1
+            emulate_var = tk.BooleanVar(value=True)
+            emulate_check = ttk.Checkbutton(
+                self._left_frame, text="Emulate Remote (proxy + deviceHost)", variable=emulate_var
+            )
+            emulate_check.grid(row=self._row, column=0, columnspan=3, sticky="w")
+            self._row += 1
             widgets = {
                 "name": name_label, "state": state_label, "url": url_label,
                 "preview": preview_button, "details": details_label,
+                "emulate": emulate_var,
             }
             self._webview_widgets[entity_id] = widgets
 
@@ -1602,11 +1609,15 @@ class RemoteInterface(tk.Tk):
                 text=True,
                 creationflags=creationflags,
             )
+            emulate = bool(self._webview_widgets[entity_id]["emulate"].get())
             try:
-                # Send the URL over stdin rather than exposing query parameters in
-                # the child process command line.
+                # Send the URL and options (which may hold credentials) over stdin
+                # rather than exposing them on the child process command line.
                 process.stdin.write(
-                    json.dumps({"url": webview.url, "title": webview.name, "zoom": webview.zoom})
+                    json.dumps({
+                        "url": webview.url, "title": webview.name, "zoom": webview.zoom,
+                        "emulate": emulate, "options": webview.preview_options() if emulate else None,
+                    })
                 )
                 process.stdin.close()
             except Exception:
@@ -1614,8 +1625,8 @@ class RemoteInterface(tk.Tk):
                 raise
             previews[entity_id] = process
             self._info_label["text"] = (
-                f"Opened embedded Web View preview ({480} × {800}). "
-                "Remote device APIs and Remote-specific authentication are not emulated."
+                "Opened embedded Web View preview (480 × 800), "
+                + ("emulating the Remote (proxy + deviceHost)." if emulate else "loading the URL directly.")
             )
         except Exception as ex:
             self._info_label["text"] = f"Could not open Web View preview: {ex}"
