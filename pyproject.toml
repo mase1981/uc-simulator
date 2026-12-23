@@ -43,7 +43,7 @@ license-files = ["LICENSE"]
 include-package-data = false
 
 [tool.setuptools.packages.find]
-exclude = ["tests"]
+exclude = ["tests", "uat*"]
 namespaces = false
 
 [tool.isort]

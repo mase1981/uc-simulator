@@ -1,0 +1,85 @@
+name: UAT (reusable)
+
+on:
+  workflow_call:
+    inputs:
+      integration:
+        description: Integration name; detected from driver.json when empty
+        type: string
+        default: ""
+      python-version:
+        type: string
+        default: "3.11"
+      phases:
+        description: Comma separated subset of static,protocol,browser
+        type: string
+        default: "static,protocol,browser"
+      harness-ref:
+        description: Ref of mase1981/uc-simulator that provides the harness
+        type: string
+        default: main
+
+permissions:
+  contents: read
+
+jobs:
+  uat:
+    name: UAT
+    runs-on: ubuntu-22.04
+    timeout-minutes: 25
+    steps:
+      - name: Checkout integration
+        uses: actions/checkout@v4
+        with:
+          path: integration
+          fetch-depth: 0
+          fetch-tags: true
+
+      - name: Checkout UAT harness
+        uses: actions/checkout@v4
+        with:
+          repository: mase1981/uc-simulator
+          ref: ${{ inputs.harness-ref }}
+          path: harness
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ inputs.python-version }}
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r harness/uat/requirements.txt
+          if [ -f integration/requirements.txt ]; then python -m pip install -r integration/requirements.txt; fi
+
+      - name: Install Chromium
+        if: contains(inputs.phases, 'browser')
+        run: python -m playwright install --with-deps chromium
+
+      - name: Run UAT
+        env:
+          INTEGRATION: ${{ inputs.integration }}
+          PHASES: ${{ inputs.phases }}
+        run: |
+          ARGS=(--repo integration --phases "$PHASES" --out uat-out)
+          if [ -n "$INTEGRATION" ]; then ARGS+=(--integration "$INTEGRATION"); fi
+          python harness/uat/run.py "${ARGS[@]}"
+
+      - name: Publish job summary
+        if: always()
+        run: |
+          if [ -f uat-out/report.md ]; then cat uat-out/report.md >> "$GITHUB_STEP_SUMMARY"; fi
+
+      - name: Upload report and screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: uat-report
+          path: |
+            uat-out/report.md
+            uat-out/junit.xml
+            uat-out/driver.log
+            uat-out/screenshots/
+          if-no-files-found: warn
+          retention-days: 14
