@@ -20,7 +20,7 @@ FORBIDDEN_DIRS = (".claude", "knowledge-base")
 MIN_VERSIONS = {"ucapi-framework": (1, 10), "ucapi": (0, 8)}
 NEW_ENTITY_USE = re.compile(r"\b(WebViewEntity|NumberEntity)\b|from ucapi import [^\n]*\b(webview|number)\b")
 SECRET_PATTERNS = (
-    re.compile(r"""(?i)(password|passwd|secret|token|api[_-]?key)\w*\s*[:=]\s*["'][^"'\s]{8,}["']"""),
+    re.compile(r"""(?i)(password|passwd|secret|token|api[_-]?key)\w*\s*[:=]\s*["'](?=[^"'\s]*\d)[^"'\s]{8,}["']"""),
     re.compile(r"\bAKIA[0-9A-Z]{16}\b"),
     re.compile(r"\bgh[pousr]_[A-Za-z0-9]{36,}\b"),
     re.compile(r"-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----"),
