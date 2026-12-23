@@ -45,6 +45,19 @@ class WebViewEntityTests(unittest.TestCase):
         self.assertIn("Auth: bearer", entity.display_details)
         self.assertIn("Cookies: 1", entity.display_details)
 
+    def test_preview_options_hold_full_options_without_leaking_into_repr(self):
+        options = {"url": "https://example.com", "auth": {"type": "bearer", "token": "top-secret-token"}}
+        entity = WebViewEntity.from_definition(self.definition | {"options": options})
+        self.assertNotIn("top-secret-token", repr(entity))
+        self.assertEqual(entity.preview_options(), options)
+        entity.preview_options()["auth"]["token"] = "changed"
+        self.assertEqual(entity.preview_options()["auth"]["token"], "top-secret-token")
+
+    def test_update_definition_refreshes_preview_options(self):
+        entity = WebViewEntity.from_definition(self.definition)
+        entity.update_definition(self.definition | {"options": {"url": "https://example.com", "device_api": True}})
+        self.assertTrue(entity.preview_options()["device_api"])
+
     def test_supported_options(self):
         definition = self.definition | {
             "options": {

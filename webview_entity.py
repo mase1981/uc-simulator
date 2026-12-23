@@ -2,8 +2,9 @@
 
 from __future__ import annotations
 
+import copy
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Any
 from urllib.parse import urlsplit
 
@@ -139,6 +140,7 @@ class WebViewEntity:
     auth_type: str = "none"
     cookie_count: int = 0
     user_agent: str = "default"
+    options: dict[str, Any] = field(default_factory=dict, repr=False, compare=False)
 
     @classmethod
     def from_definition(cls, definition: dict[str, Any]) -> WebViewEntity:
@@ -173,6 +175,7 @@ class WebViewEntity:
             auth_type=auth.get("type", "none"),
             cookie_count=len(options.get("cookies", [])),
             user_agent=options.get("user_agent", "default"),
+            options=copy.deepcopy(options),
         )
 
     def update_definition(self, definition: dict[str, Any]) -> None:
@@ -188,6 +191,7 @@ class WebViewEntity:
         self.auth_type = updated.auth_type
         self.cookie_count = updated.cookie_count
         self.user_agent = updated.user_agent
+        self.options = updated.options
         if "state" in definition.get("attributes", {}):
             self.state = updated.state
         else:
@@ -201,6 +205,10 @@ class WebViewEntity:
             if state not in _VALID_STATES:
                 raise ValueError(f"Web View state {state!r} is not supported")
             self.state = state
+
+    def preview_options(self) -> dict[str, Any]:
+        """Return a copy of the full validated options, including secrets, for the preview process only."""
+        return copy.deepcopy(self.options)
 
     @property
     def display_details(self) -> str:
