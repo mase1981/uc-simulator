@@ -222,7 +222,7 @@
         :host { all: initial; }
         * { box-sizing: border-box; font: 11px/1.3 system-ui, sans-serif; }
         .box { background: rgba(20,24,28,.94); color: #e6e9ec; border: 1px solid #4a5560;
-               border-radius: 8px; padding: 6px; width: 190px; box-shadow: 0 2px 10px rgba(0,0,0,.5); }
+               border-radius: 8px; padding: 6px; width: 190px; position: relative; box-shadow: 0 2px 10px rgba(0,0,0,.5); }
         .bar { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
         .bar b { letter-spacing: .08em; }
         button { background: #2d363e; color: inherit; border: 1px solid #55616d; border-radius: 4px;
@@ -233,9 +233,9 @@
         .row button { flex: 1; }
         .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3px; margin-top: 5px; }
         label { display: flex; gap: 4px; align-items: center; margin-top: 5px; }
-        pre { margin: 5px 0 0; max-height: 120px; overflow: auto; white-space: pre-wrap; font: 10px/1.3 ui-monospace, monospace;
+        pre { margin: 5px 0 0; height: 108px; overflow: auto; white-space: pre-wrap; font: 10px/1.3 ui-monospace, monospace;
               background: #11151a; padding: 4px; border-radius: 4px; }
-        .toast { margin-top: 5px; padding: 3px 5px; background: #8a5a00; border-radius: 4px; display: none; }
+        .toast { position: absolute; left: 0; right: 0; bottom: 100%; margin-bottom: 4px; padding: 3px 5px; background: #8a5a00; border-radius: 4px; display: none; }
         .collapsed .body { display: none; }
         .collapsed { width: auto; }
       </style>
