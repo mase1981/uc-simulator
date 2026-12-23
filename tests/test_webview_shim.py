@@ -9,7 +9,13 @@ import aiohttp
 from aiohttp import web
 
 import webview_shim
-from webview_shim import WebViewShim, build_auth_headers, build_shim_config, inject_shim, resolve_user_agent
+from webview_shim import (
+    WebViewShim,
+    build_auth_headers,
+    build_shim_config,
+    inject_shim,
+    resolve_user_agent,
+)
 
 SECRET = "s3cr3t-value"
 
@@ -170,7 +176,8 @@ class HtmlInjectionTests(ShimTestCase):
 
     async def test_device_api_off_and_no_secrets_in_page(self):
         shim = await self.make_shim(
-            url=self.upstream_url + "/page", auth={"type": "bearer", "token": SECRET},
+            url=self.upstream_url + "/page",
+            auth={"type": "bearer", "token": SECRET},
             cookies=[{"name": "c", "value": SECRET}],
         )
         async with self.client.get(shim.url) as response:
@@ -187,10 +194,16 @@ class HtmlInjectionTests(ShimTestCase):
         self.assertEqual(inject_shim(b"<HEAD class=a>", b"X"), b"<HEAD class=a><script>X</script>")
 
     def test_shim_config_is_secret_free(self):
-        config = build_shim_config({
-            "url": "http://x", "auth": {"type": "bearer", "token": SECRET}, "device_api": True,
-            "user_agent": "mobile", "buttons": {"BACK": {"action": "pass"}}, "zoom": 80,
-        })
+        config = build_shim_config(
+            {
+                "url": "http://x",
+                "auth": {"type": "bearer", "token": SECRET},
+                "device_api": True,
+                "user_agent": "mobile",
+                "buttons": {"BACK": {"action": "pass"}},
+                "zoom": 80,
+            }
+        )
         self.assertNotIn(SECRET, json.dumps(config))
         self.assertTrue(config["deviceApi"])
         self.assertEqual(config["zoom"], 80)

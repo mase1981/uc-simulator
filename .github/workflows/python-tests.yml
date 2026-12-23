@@ -11,6 +11,8 @@ on:
       - 'switch_entity.py'
       - 'webview_entity.py'
       - 'webview_preview.py'
+      - 'webview_shim.py'
+      - 'webview_shim.js'
       - 'tests/**'
       - '.github/workflows/python-tests.yml'
   pull_request:
@@ -23,6 +25,8 @@ on:
       - 'switch_entity.py'
       - 'webview_entity.py'
       - 'webview_preview.py'
+      - 'webview_shim.py'
+      - 'webview_shim.js'
       - 'tests/**'
       - '.github/workflows/python-tests.yml'
   workflow_dispatch:
@@ -42,8 +46,11 @@ jobs:
         with:
           python-version: "3.11"
 
+      - name: Install test dependencies
+        run: python -m pip install "aiohttp~=3.13.3"
+
       - name: Run unit tests
         run: python -m unittest discover -s tests -v
 
       - name: Check Python syntax
-        run: python -m py_compile test_driver.py button_entity.py number_entity.py remote_entity.py switch_entity.py webview_entity.py webview_preview.py tests/test_button_entity.py tests/test_webview_entity.py tests/test_number_entity.py tests/test_remote_entity.py tests/test_switch_entity.py
+        run: python -m py_compile test_driver.py button_entity.py number_entity.py remote_entity.py switch_entity.py webview_entity.py webview_preview.py webview_shim.py tests/test_webview_shim.py tests/test_button_entity.py tests/test_webview_entity.py tests/test_number_entity.py tests/test_remote_entity.py tests/test_switch_entity.py

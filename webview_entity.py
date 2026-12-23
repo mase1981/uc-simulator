@@ -30,9 +30,9 @@ def _localized_name(value: Any, fallback: str) -> str:
     return fallback
 
 
-def _require_mapping(value: Any, field: str) -> dict[str, Any]:
+def _require_mapping(value: Any, name: str) -> dict[str, Any]:
     if not isinstance(value, dict):
-        raise ValueError(f"Web View {field} must be an object")
+        raise ValueError(f"Web View {name} must be an object")
     return value
 
 
@@ -68,9 +68,9 @@ def _validate_options(options: Any) -> dict[str, Any]:
     ):
         raise ValueError("Web View options.reload_interval must be 0 or an integer from 10 to 86400")
 
-    for field in ("show_navigation", "device_api"):
-        if field in options and not isinstance(options[field], bool):
-            raise ValueError(f"Web View options.{field} must be a boolean")
+    for flag in ("show_navigation", "device_api"):
+        if flag in options and not isinstance(options[flag], bool):
+            raise ValueError(f"Web View options.{flag} must be a boolean")
 
     user_agent = options.get("user_agent")
     if user_agent is not None and (not isinstance(user_agent, str) or len(user_agent) > 256):
@@ -118,9 +118,9 @@ def _validate_options(options: Any) -> dict[str, Any]:
             if not isinstance(cookie.get("value"), str):
                 raise ValueError("Each Web View cookie requires a value")
 
-    for field in ("buttons", "user"):
-        if field in options:
-            _require_mapping(options[field], f"options.{field}")
+    for section in ("buttons", "user"):
+        if section in options:
+            _require_mapping(options[section], f"options.{section}")
 
     return options
 

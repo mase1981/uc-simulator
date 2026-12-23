@@ -11,6 +11,8 @@ on:
       - 'switch_entity.py'
       - 'webview_entity.py'
       - 'webview_preview.py'
+      - 'webview_shim.py'
+      - 'webview_shim.js'
       - 'tests/**'
       - 'requirements.txt'
       - 'pyproject.toml'
@@ -25,6 +27,8 @@ on:
       - 'switch_entity.py'
       - 'webview_entity.py'
       - 'webview_preview.py'
+      - 'webview_shim.py'
+      - 'webview_shim.js'
       - 'tests/**'
       - 'requirements.txt'
       - 'pyproject.toml'
@@ -59,7 +63,7 @@ jobs:
         run: python -m flake8 button_entity.py number_entity.py remote_entity.py switch_entity.py webview_entity.py --max-line-length=120 --count --show-source --statistics
 
       - name: Check import ordering
-        run: python -m isort button_entity.py number_entity.py remote_entity.py switch_entity.py webview_entity.py webview_preview.py tests --check --diff --verbose
+        run: python -m isort button_entity.py number_entity.py remote_entity.py switch_entity.py webview_entity.py webview_preview.py webview_shim.py tests --check --diff --verbose
 
       - name: Check code formatting with Black
-        run: python -m black button_entity.py number_entity.py remote_entity.py switch_entity.py webview_entity.py webview_preview.py tests --check --diff --line-length 120
+        run: python -m black button_entity.py number_entity.py remote_entity.py switch_entity.py webview_entity.py webview_preview.py webview_shim.py tests --check --diff --line-length 120

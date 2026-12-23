@@ -39,8 +39,14 @@ MOBILE_USER_AGENT = (
 SHIM_PATH = Path(__file__).resolve().parent / "webview_shim.js"
 
 _HOP_BY_HOP = {
-    "connection", "keep-alive", "proxy-authenticate", "proxy-authorization", "te",
-    "trailer", "transfer-encoding", "upgrade",
+    "connection",
+    "keep-alive",
+    "proxy-authenticate",
+    "proxy-authorization",
+    "te",
+    "trailer",
+    "transfer-encoding",
+    "upgrade",
 }
 _STRIPPED_REQUEST = _HOP_BY_HOP | {"host", "content-length", "accept-encoding"}
 _STRIPPED_RESPONSE = _HOP_BY_HOP | {"content-security-policy", "content-security-policy-report-only"}
@@ -91,10 +97,10 @@ def inject_shim(body: bytes, script: bytes) -> bytes:
     tag = b"<script>" + script + b"</script>"
     match = _HEAD_PATTERN.search(body)
     if match:
-        return body[: match.end()] + tag + body[match.end():]
+        return body[: match.end()] + tag + body[match.end() :]
     match = _HTML_PATTERN.search(body)
     if match:
-        return body[: match.end()] + tag + body[match.end():]
+        return body[: match.end()] + tag + body[match.end() :]
     match = _DOCTYPE_PATTERN.match(body.lstrip())
     if match:
         offset = len(body) - len(body.lstrip()) + match.end()
@@ -168,7 +174,8 @@ class WebViewShim:
     def _upstream_headers(self, request: web.Request) -> dict[str, str]:
         proxy_origin = f"http://127.0.0.1:{self._port}"
         headers = {
-            name: value for name, value in request.headers.items()
+            name: value
+            for name, value in request.headers.items()
             if name.lower() not in _STRIPPED_REQUEST and name.lower() != "cookie"
         }
         headers["Accept-Encoding"] = "identity"
@@ -178,7 +185,8 @@ class WebViewShim:
         browser_cookies = request.headers.get("Cookie", "")
         configured = {k: v for k, v in self._cookies.items()}
         kept = [
-            part.strip() for part in browser_cookies.split(";")
+            part.strip()
+            for part in browser_cookies.split(";")
             if part.strip() and part.strip().split("=", 1)[0] not in configured
         ]
         kept += [f"{k}={v}" for k, v in configured.items()]
@@ -220,7 +228,10 @@ class WebViewShim:
         body = await request.read() if request.can_read_body else None
         try:
             async with self._session.request(
-                request.method, target, headers=self._upstream_headers(request), data=body,
+                request.method,
+                target,
+                headers=self._upstream_headers(request),
+                data=body,
                 allow_redirects=False,
             ) as upstream:
                 is_html = upstream.headers.get("Content-Type", "").lower().startswith("text/html")
@@ -337,8 +348,10 @@ def options_from_args(args: argparse.Namespace) -> dict[str, Any]:
     if args.insecure:
         options["tls"] = {**options.get("tls", {}), "allow_invalid_certificate": True}
     for flag, key in (
-        (args.user_agent, "user_agent"), (args.zoom, "zoom"),
-        (args.reload_interval, "reload_interval"), (args.background_color, "background_color"),
+        (args.user_agent, "user_agent"),
+        (args.zoom, "zoom"),
+        (args.reload_interval, "reload_interval"),
+        (args.background_color, "background_color"),
     ):
         if flag is not None:
             options[key] = flag
