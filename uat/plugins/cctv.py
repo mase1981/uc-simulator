@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import importlib
 import io
 import json
 import sys
@@ -283,6 +284,7 @@ class CCTVPlugin(Plugin):
         await page.keyboard.press("ArrowDown")
         await expect(page, phase, LIVE, "resume restarts the stream")
 
+        importlib.import_module("uc_intg_cctv.stream").WEBVIEW_THUMB_TTL = 2
         broken.add(2)
         await expect(
             page,
